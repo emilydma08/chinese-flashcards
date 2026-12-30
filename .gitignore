@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dev-dist/
+.DS_Store
+*.local
+
+# The single-file app this project started from. Kept on this computer only.
+original/
