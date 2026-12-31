@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import Goal from '../components/Goal.jsx'
 import StatusBar from '../components/StatusBar.jsx'
+import TimeStats from '../components/TimeStats.jsx'
 import { shortDate } from '../lib/dates.js'
 import { overallAccuracy } from '../lib/progress.js'
 import { dailyCards, isFinished } from '../lib/rounds.js'
@@ -58,6 +59,8 @@ export default function Home() {
         <StatusBar state={state} cards={CARDS} />
       </section>
 
+      <TimeStats />
+
       {next && (
         <section className="pacebar" aria-label="Learn ahead">
           <div className="pacetext">
@@ -84,6 +87,7 @@ export default function Home() {
           </div>
           <p><strong>Daily rounds</strong> bring back the cards that are due, then add new ones, up to 25 at a time. Anything extra waits for the next round.</p>
           <p><strong>Extra rounds</strong> repeat cards you already have, as often as you like. A miss brings the card back tomorrow. A correct answer counts in your stats but doesn’t move the card up, so drilling a set five times in one day won’t make it disappear for a month.</p>
+          <p><strong>Practice time</strong> only counts while a card is on screen. The clock pauses when you leave the page, or after a minute without a tap or key press.</p>
           <p><strong>New sets</strong> open 7 days after you start the one before, or right away with <strong>Learn ahead</strong>. One set a week reaches about 264 characters by June. 300 is a great result, and finishing all 504 is never required.</p>
           <p><strong>Sets 1–23</strong> are the core course: food, shops, directions, numbers, getting around, hotels, and the Japanese forms. <strong>Sets 24–42</strong> are extras.</p>
         </div>

@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import Flashcard from '../components/Flashcard.jsx'
+import RoundClock from '../components/RoundClock.jsx'
 import RoundSummary from '../components/RoundSummary.jsx'
 import Track from '../components/Track.jsx'
 import { friendlyDate } from '../lib/dates.js'
 import { answerCard, dailyCards, dailyRound, isFinished, repeatRound, setRound as buildSetRound } from '../lib/rounds.js'
 import { findCard, findDeck, learnAheadChange, nextReviewDate, unlocks } from '../lib/schedule.js'
-import { loadRound, saveRound, unfinishedRound } from '../storage/savedRounds.js'
+import { createStopwatch } from '../lib/stopwatch.js'
+import { loadRound, saveRound, saveSeconds, unfinishedRound } from '../storage/savedRounds.js'
 import { useProgress } from '../storage/useProgress.jsx'
 
 /* /practice is the daily round, /practice/3 is set 3. */
@@ -42,8 +44,8 @@ function Rounds({ deck }) {
     if (round) saveRound(round)
   }, [round])
 
-  const onAnswer = useCallback((knewIt) => {
-    const result = answerCard(state, round, knewIt, today)
+  const onAnswer = useCallback((knewIt, seconds) => {
+    const result = answerCard(state, round, knewIt, today, seconds)
     store.apply(result.change)
     setRound(result.round)
   }, [state, round, today, store])
@@ -75,6 +77,15 @@ function Rounds({ deck }) {
     )
   }
 
+  return <ActiveRound key={round.id} round={round} deck={deck} onAnswer={onAnswer} />
+}
+
+/* Give each round its own `key` so its clock starts from that round's time. */
+function ActiveRound({ round, deck, onAnswer }) {
+  const [stopwatch] = useState(() => createStopwatch(round.seconds))
+  const answer = useCallback((knewIt) => onAnswer(knewIt, stopwatch.seconds()), [onAnswer, stopwatch])
+  const saveTime = useCallback((seconds) => saveSeconds(round.week, round.id, seconds), [round.week, round.id])
+
   const item = round.items[round.position]
   return (
     <>
@@ -82,10 +93,11 @@ function Rounds({ deck }) {
         <div className="panelrow">
           <strong>{deck ? `Set ${deck.week} · ${deck.title}` : 'Daily round'}</strong>
           <span>{round.position + 1} of {round.items.length}</span>
+          <RoundClock stopwatch={stopwatch} onStop={saveTime} />
         </div>
         <Track value={round.position} max={round.items.length} label="Round progress" />
       </div>
-      <Flashcard key={round.position} card={findCard(item.id).card} kind={item.kind} onAnswer={onAnswer} />
+      <Flashcard key={round.position} card={findCard(item.id).card} kind={item.kind} onAnswer={answer} />
     </>
   )
 }

@@ -3,7 +3,7 @@ import { accuracy } from './progress.js'
 
 export const ROUND_CAP = 25
 
-/* A round: { id, week, date, items: [{ id, kind }], position, results: { [id]: { first, second? } } }
+/* A round: { id, week, date, items: [{ id, kind }], position, seconds, results: { [id]: { first, second? } } }
    id is unique across devices. week is null for the daily round. kind is "new", "review", "practice" or "again" (second try). */
 
 export function shuffle(list, random = Math.random) {
@@ -38,7 +38,7 @@ function makeRound(state, today, week, ids) {
     return { id, kind: !record ? 'new' : isDue(record, today) ? 'review' : 'practice' }
   })
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
-  return { id, week, date: today, items, position: 0, results: {} }
+  return { id, week, date: today, items, position: 0, seconds: 0, results: {} }
 }
 
 /* What the daily round would hold: due reviews first, longest overdue getting priority,
@@ -75,8 +75,8 @@ export function isFinished(round) {
   return round.position >= round.items.length
 }
 
-/* One answer: the round's next step and the change to save. */
-export function answerCard(state, round, knewIt, today) {
+/* One answer: the round's next step and the change to save. `seconds` is the time spent on the round so far. */
+export function answerCard(state, round, knewIt, today, seconds = 0) {
   const item = round.items[round.position]
   const firstTry = item.kind !== 'again'
   const { deck } = findCard(item.id)
@@ -84,6 +84,7 @@ export function answerCard(state, round, knewIt, today) {
   const next = {
     ...round,
     position: round.position + 1,
+    seconds,
     items: firstTry && !knewIt ? [...round.items, { id: item.id, kind: 'again' }] : round.items,
     results: {
       ...round.results,
@@ -94,7 +95,7 @@ export function answerCard(state, round, knewIt, today) {
   const { correct, wrong } = summarize(next)
   const change = {
     cards: { [item.id]: applyAnswer(state.cards[item.id], knewIt, today) },
-    days: { [round.date]: { [round.id]: { correct, wrong, done: isFinished(next) } } },
+    days: { [round.date]: { [round.id]: { correct, wrong, done: isFinished(next), seconds } } },
   }
   if (!state.decks[deck.week]?.introducedDate) change.decks = { [deck.week]: { introducedDate: today } }
 

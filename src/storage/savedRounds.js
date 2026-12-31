@@ -31,6 +31,19 @@ export function unfinishedRound(week, today) {
 export function saveRound(round) {
   const rounds = Object.fromEntries(Object.entries(readRounds()).filter(([, r]) => r.date === round.date))
   rounds[slot(round.week)] = round
+  writeRounds(rounds)
+}
+
+/* Time spent on a card that isn't answered yet, so leaving and coming back keeps it. */
+export function saveSeconds(week, roundId, seconds) {
+  const rounds = readRounds()
+  const round = rounds[slot(week)]
+  if (round?.id !== roundId) return
+  round.seconds = seconds
+  writeRounds(rounds)
+}
+
+function writeRounds(rounds) {
   try {
     localStorage.setItem(ROUNDS_KEY, JSON.stringify(rounds))
   } catch {

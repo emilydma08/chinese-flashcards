@@ -58,6 +58,9 @@ h2{font-size:17px;letter-spacing:-.01em;margin:0}
 .panelrow{display:flex;justify-content:space-between;gap:12px;font-size:14.5px}
 .panelrow span{color:var(--muted);white-space:nowrap}
 .roundbar{margin:0 2px 14px}
+.roundbar strong{flex:1;min-width:0}
+.panelrow .clock{min-width:44px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.panelrow .clock.paused{color:var(--muted)}
 .track{height:8px;border-radius:99px;background:var(--card-2);border:1px solid var(--line);overflow:hidden;margin-top:10px}
 .fill{height:100%;background:var(--jade);border-radius:99px;transition:width .35s ease}
 
@@ -79,6 +82,17 @@ h2{font-size:17px;letter-spacing:-.01em;margin:0}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;color:var(--muted);font-size:13.5px}
 .legend b{color:var(--ink)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+
+/* one column per day; the bars share a baseline and their height is set inline */
+.weekchart{display:grid;grid-template-columns:repeat(7,1fr);margin-top:12px}
+.weekchart li{display:flex;flex-direction:column;align-items:center;font-size:13px;color:var(--muted)}
+.weekchart .plot{height:92px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border-bottom:1px solid var(--line)}
+.weekchart .bar{width:24px;min-height:3px;background:var(--jade);border-radius:4px 4px 0 0}
+.weekchart b{color:var(--ink);font-size:13px;font-weight:650;margin-bottom:3px}
+.weekchart .day{margin-top:5px}
+.weekchart .now{color:var(--ink);font-weight:750}
+.charttitle{color:var(--muted);font-size:13.5px;margin:0}
+.hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .pacebar{
   display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;

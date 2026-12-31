@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { shortDate } from '../lib/dates.js'
+import { clockText, shortDate } from '../lib/dates.js'
 import { dailyCards, summarize } from '../lib/rounds.js'
 import { findCard, statusOf, unlocks } from '../lib/schedule.js'
 import { useProgress } from '../storage/useProgress.jsx'
@@ -20,13 +20,14 @@ export default function RoundSummary({ round, onRepeat, onDaily, onLearnAhead })
     <>
       <section className="card done">
         <h1>Round complete</h1>
-        <div className="stats">
+        <div className="stats four">
           <div className="stat"><b>{correct}</b><span>correct</span></div>
           <div className="stat"><b>{wrong}</b><span>wrong</span></div>
           <div className="stat"><b>{accuracy}%</b><span>accuracy</span></div>
+          <div className="stat"><b>{clockText(round.seconds)}</b><span>time</span></div>
         </div>
         <p>
-          Counted on your first try at each card.
+          Correct and wrong are counted on your first try at each card.
           {recovered > 0 && ` You got ${recovered} of the ${wrong} missed right on the second try.`}
         </p>
         <div className="doneactions">

@@ -121,7 +121,7 @@ describe('set and repeat rounds', () => {
     let { state, round } = play(freshState(), setRound(freshState(), TODAY, 1))
     for (let i = 0; i < 4; i++) ({ state, round } = play(state, repeatRound(state, TODAY, round)))
     for (const id of setIds(1)) expect(state.cards[id]).toMatchObject({ level: 1, dueDate: addDays(TODAY, 2) })
-    expect(dayTotals(state, TODAY)).toEqual({ rounds: 5, correct: 60, wrong: 0 })
+    expect(dayTotals(state, TODAY)).toMatchObject({ rounds: 5, correct: 60, wrong: 0 })
   })
 
   test('a due card answered in a set round counts as its review', () => {
@@ -142,7 +142,7 @@ describe('answers and summary', () => {
     expect(summary.results.slice(0, 2).map((r) => r.id).sort()).toEqual([missedTwice, recovered].sort())
     expect(state.cards[missedTwice]).toMatchObject({ level: 0, dueDate: TOMORROW })
     expect(state.cards[recovered]).toMatchObject({ level: 0, dueDate: TOMORROW })
-    expect(dayTotals(state, TODAY)).toEqual({ rounds: 1, correct: 10, wrong: 2 })
+    expect(dayTotals(state, TODAY)).toMatchObject({ rounds: 1, correct: 10, wrong: 2 })
     expect(overallAccuracy(state)).toBe(83)
   })
 
@@ -158,17 +158,30 @@ describe('answers and summary', () => {
     }
     expect(mergeChange(state, changes.at(-1))).toEqual(state)
     expect(changes.reduce(mergeChange, state)).toEqual(state)
-    expect(dayTotals(state, TODAY)).toEqual({ rounds: 1, correct: 11, wrong: 1 })
+    expect(dayTotals(state, TODAY)).toMatchObject({ rounds: 1, correct: 11, wrong: 1 })
   })
 
   test('rounds from two devices on the same day add up', () => {
     const [a, b] = [1, 1].map((week) => play(freshState(), setRound(freshState(), TODAY, week)).state)
-    expect(dayTotals(mergeChange(a, b), TODAY)).toEqual({ rounds: 2, correct: 24, wrong: 0 })
+    expect(dayTotals(mergeChange(a, b), TODAY)).toMatchObject({ rounds: 2, correct: 24, wrong: 0 })
+  })
+
+  test('the time so far is kept with the round, and saving it again adds nothing', () => {
+    let state = freshState()
+    let round = setRound(state, TODAY, 1)
+    for (const seconds of [5, 12, 30]) {
+      const result = answerCard(state, round, true, TODAY, seconds)
+      state = mergeChange(mergeChange(state, result.change), result.change)
+      round = result.round
+    }
+    expect(round.seconds).toBe(30)
+    expect(dayTotals(state, TODAY).seconds).toBe(30)
+    expect(repeatRound(state, TODAY, round).seconds).toBe(0)
   })
 
   test('an unfinished round adds answers but not a round', () => {
     const { change } = answerCard(freshState(), setRound(freshState(), TODAY, 1), true, TODAY)
-    expect(dayTotals(mergeChange(freshState(), change), TODAY)).toEqual({ rounds: 0, correct: 1, wrong: 0 })
+    expect(dayTotals(mergeChange(freshState(), change), TODAY)).toMatchObject({ rounds: 0, correct: 1, wrong: 0 })
   })
 
   test('the first answer in a set starts its 7-day clock, and later ones leave it', () => {

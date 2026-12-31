@@ -6,7 +6,8 @@ grammar. The full list is in [character-list.md](character-list.md).
 
 - **Daily rounds** bring back due cards, then add new ones, up to 25 at a time.
 - **Set rounds** repeat any open set as often as you like, in a new order each time.
-- Every round ends with a summary: correct, wrong, accuracy, and each card's status.
+- Every round ends with a summary: correct, wrong, accuracy, time, and each card's status.
+- **Practice time** shows during a round, with today, this week, total and daily average on Home.
 - Progress syncs across devices through Firebase and works offline.
 
 ## Run it
@@ -51,7 +52,8 @@ The config values are public identifiers, not secrets. The rules protect the dat
 | `src/data/decks.js` | The cards |
 | `src/lib/schedule.js` | Unlocking, review spacing, card status |
 | `src/lib/rounds.js` | Building, shuffling, answering and summarizing rounds |
-| `src/lib/progress.js` | The shape of saved progress and how it changes |
+| `src/lib/stopwatch.js` | Timing a round, with a pause after a minute without a tap or key |
+| `src/lib/progress.js` | The shape of saved progress, how it changes, and its totals |
 | `src/storage/` | Saving to Firebase or the browser, and rounds in progress |
 | `src/pages/`, `src/components/` | The interface |
 
