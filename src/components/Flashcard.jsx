@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { canSpeak, isJapanese, speak } from '../lib/speech.js'
+import Example from './Example.jsx'
+import SpeakerIcon from './SpeakerIcon.jsx'
 
 const KIND_LABELS = {
   new: 'New character',
@@ -12,7 +14,7 @@ const KIND_LABELS = {
 export default function Flashcard({ card, kind, onAnswer }) {
   const [revealed, setRevealed] = useState(false)
   const article = useRef(null)
-  const lang = isJapanese(card) ? 'ja' : 'zh-Hans'
+  const japanese = isJapanese(card)
 
   /* The button just pressed disappears, so move focus to the card. That keeps
      keyboard and screen reader users in place. */
@@ -38,7 +40,7 @@ export default function Flashcard({ card, kind, onAnswer }) {
   return (
     <article ref={article} tabIndex={-1} className={revealed ? 'card revealed' : 'card'}>
       <div className="kind">{KIND_LABELS[kind]}</div>
-      <div className="bigchar" lang={lang}>{card.char}</div>
+      <div className="bigchar" lang={japanese ? 'ja' : 'zh-Hans'}>{card.char}</div>
       {!revealed ? (
         <>
           <p className="prompt">What does this character mean?</p>
@@ -53,21 +55,12 @@ export default function Flashcard({ card, kind, onAnswer }) {
             <div className="pinyin">{card.pinyin}</div>
             <div className="meaning">{card.meaning}</div>
             <div className="examples">
-              {card.examples.map((example) => (
-                <div className="example" key={example.zh}>
-                  <span className="zh" lang={lang}>{example.zh}</span>
-                  <span className="en">{example.en}</span>
-                </div>
-              ))}
+              {card.examples.map((example) => <Example key={example.zh} example={example} />)}
             </div>
             {canSpeak() && (
-              <button className="listen" type="button" onClick={() => speak(card)}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none" />
-                  <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-                  <path d="M18.4 5.6a9 9 0 0 1 0 12.8" />
-                </svg>
-                Hear it
+              <button className="listen" type="button" onClick={() => speak(card.char, japanese)}>
+                <SpeakerIcon />
+                <span>Hear <span className="zh" lang={japanese ? 'ja' : 'zh-Hans'}>{card.char}</span></span>
               </button>
             )}
           </div>

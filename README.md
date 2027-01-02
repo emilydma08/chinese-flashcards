@@ -8,6 +8,7 @@ grammar. The full list is in [character-list.md](character-list.md).
 - **Set rounds** repeat any open set as often as you like, in a new order each time.
 - Every round ends with a summary: correct, wrong, accuracy, time, and each card's status.
 - **Practice time** shows during a round, with today, this week, total and daily average on Home.
+- Example phrases show their pinyin (romaji for Japanese) and can be played out loud.
 - Progress syncs across devices through Firebase and works offline.
 
 ## Run it
